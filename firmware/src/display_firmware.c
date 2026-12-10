@@ -621,8 +621,9 @@ static void gpu_fill_rect(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t c
 static void gpu_clear(uint16_t c) { gpu_fill_rect(0, 0, g_w, g_h, c); }
 
 /* ── Text ────────────────────────────────────────────────────────────────
- * Monospace 8x8 base font scaled by an integer 1-4, giving native heights
- * 8/16/24/32. Anything else (arbitrary sizes, nicer typefaces) is rendered on
+ * Monospace 8x8 base font scaled by an integer 1-8, giving native heights
+ * 8/16/24/32/40/48/56/64 (DRAW_TEXT style bits 2-4 carry scale-1, see the
+ * file header). Anything else (arbitrary sizes, nicer typefaces) is rendered on
  * the Pico and sent through the blit path instead — that is the agreed split.
  *
  * The font is LSB-first: bit 0 of each row byte is the LEFTMOST pixel.
@@ -989,8 +990,12 @@ static void process_command(void)
 
     case CMD_DRAW_TEXT:
         /* [0x03, x, y, style, fgHi, fgLo, bgHi, bgLo, ascii...]
-         * style: bits 0-2 = scale (1-4), bit 3 = transparent background,
-         *        bits 4-5 = font index (only 0 = 8x8 exists today). */
+         * style (same as the file header):
+         *   bits 0-1 = font id (only 0 = 8x8 exists today, others ignored)
+         *   bits 2-4 = scale - 1  -> scale 1-8 (heights 8..64)
+         *   bits 5-6 = unused, send 0
+         *   bit  7   = transparent background (1 = do not paint bg)
+         * Example: scale 2, opaque, font 0 -> style 0x04; transparent -> 0x84. */
         if (n >= 9) {
             uint8_t  x     = cmd[1], y = cmd[2];
             uint8_t  scale = (uint8_t)(((cmd[3] >> 2) & 0x07) + 1);

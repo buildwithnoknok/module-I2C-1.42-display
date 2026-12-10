@@ -4,6 +4,10 @@ Newest first. One entry per version bump, written in the same commit as the bump
 `## <version> - <date>` then `- DEV-xx - what changed and why. Breaking: yes/no.`
 Convention: Confluence "Development Conventions" (SD space, page 120160257).
 
+## Docs/comments - 2026-12-10
+
+- DEV-291 - `display_firmware.c` comments now match the code and the file header for the `DRAW_TEXT` style byte: bits 0-1 font id, bits 2-4 scale-1 (scale 1-8), bit 7 transparent background (the switch comment said bits 0-2 = scale 1-4 and bit 3 = transparent; the font block said scale 1-4). Comments only: a rebuild of the commented source is byte-identical to a rebuild of the previous source, so no version bump. Breaking: no.
+
 ## Docs - 2026-11-25
 
 - DEV-69 - README brought up to firmware 0.7.1 / rev 1.1: GRAM offset (24, 0) on a 128-wide RAM instead of the disproved "132x162 window, tune the offset" note, landscape 160x80 boot default stated, DEV-44 ticked as done in 0.7.1, status-LED gap points at the DEV-20 decision, `hardware/` contents listed (KiCad project, schematic PDF, BOM), licence section no longer says the repo is private (public since Oct 2026) and links the safety page. Docs only, no firmware change. Breaking: no.
