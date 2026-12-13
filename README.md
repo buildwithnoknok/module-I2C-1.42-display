@@ -109,6 +109,8 @@ Symbols & footprints live in the **Ecosystem** repo (`electrical/noknok.kicad_sy
 Source in `firmware/src/`, distributable OTA image in `firmware/bin/`. Linked at `0x1400` (bootloader layout 2) to
 run under the shared noknok I2C bootloader; flashed over I2C, not SWD.
 
+To rebuild a released image byte for byte (exact toolchain, check script `tools/check_build.py`): [firmware/BUILD.md](firmware/BUILD.md).
+
 ### Changelog
 
 Every release from **v0.4.0 onwards must add an entry here before the binary is committed.**

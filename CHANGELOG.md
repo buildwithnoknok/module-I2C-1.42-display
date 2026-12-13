@@ -4,6 +4,10 @@ Newest first. One entry per version bump, written in the same commit as the bump
 `## <version> - <date>` then `- DEV-xx - what changed and why. Breaking: yes/no.`
 Convention: Confluence "Development Conventions" (SD space, page 120160257).
 
+## Docs/tools - 2026-12-13
+
+- DEV-362 - the 0.8.0 entry below says the release rebuilds byte for byte, but it named only gcc 14.2.0 and ch32fun 95030fd. The linker matters too: the release toolchain is Debian trixie (gcc 14.2.0+19, binutils 2.44); Ubuntu 26.04 (same gcc, binutils 2.45.50 snapshot) skips three gp relaxations in the ch32fun startup code and builds 12 B more (5712 B, crc32 `fc054573`). New `firmware/BUILD.md` names the exact toolchain and recipe; new `tools/check_build.py` rebuilds and compares with the released `.bin` and `index.json`. `.gitattributes` lost its UTF-8 BOM (git on Linux warned "is not a valid attribute name" on line 1). No firmware change, the released 0.8.0 image is unchanged, so no version bump. Breaking: no.
+
 ## Docs/comments - 2026-12-10
 
 - DEV-291 - `display_firmware.c` comments now match the code and the file header for the `DRAW_TEXT` style byte: bits 0-1 font id, bits 2-4 scale-1 (scale 1-8), bit 7 transparent background (the switch comment said bits 0-2 = scale 1-4 and bit 3 = transparent; the font block said scale 1-4). Comments only: a rebuild of the commented source is byte-identical to a rebuild of the previous source, so no version bump. Breaking: no.
