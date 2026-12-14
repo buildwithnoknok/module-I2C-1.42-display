@@ -4,6 +4,10 @@ Newest first. One entry per version bump, written in the same commit as the bump
 `## <version> - <date>` then `- DEV-xx - what changed and why. Breaking: yes/no.`
 Convention: Confluence "Development Conventions" (SD space, page 120160257).
 
+## Tools - 2026-12-14
+
+- DEV-362 - the release linker is binutils **2.41**, not 2.44: the old Pi4 that built 0.8.0 has `binutils-riscv64-unknown-elf 2.41-6+rpi1+7`, and Debian's 2.44 builds the same 5712 B as Ubuntu's 2.45.50 snapshot (the 13 Dec entry below guessed 2.44). New `tools/install_release_binutils.sh` installs Debian's binutils 2.41-4+6 side by side in `/opt/riscv-binutils-2.41` (sha256-checked, `dpkg-deb -x`, system toolchain untouched); `firmware/src/Makefile` passes `-B` to that folder when it exists, so `make build` on agent-hq now rebuilds 0.8.0 byte for byte (`check_build.py`: `RESULT: IDENTICAL`, 5700 B, crc32 `a6eba900`). `check_build.py` reports which ld folder it used and expects 2.41; `firmware/BUILD.md` lists the release hosts and the recipe. `.gitattributes`: `*.sh` always LF. No firmware change, no version bump. Breaking: no.
+
 ## Docs/tools - 2026-12-13
 
 - DEV-362 - the 0.8.0 entry below says the release rebuilds byte for byte, but it named only gcc 14.2.0 and ch32fun 95030fd. The linker matters too: the release toolchain is Debian trixie (gcc 14.2.0+19, binutils 2.44); Ubuntu 26.04 (same gcc, binutils 2.45.50 snapshot) skips three gp relaxations in the ch32fun startup code and builds 12 B more (5712 B, crc32 `fc054573`). New `firmware/BUILD.md` names the exact toolchain and recipe; new `tools/check_build.py` rebuilds and compares with the released `.bin` and `index.json`. `.gitattributes` lost its UTF-8 BOM (git on Linux warned "is not a valid attribute name" on line 1). No firmware change, the released 0.8.0 image is unchanged, so no version bump. Breaking: no.

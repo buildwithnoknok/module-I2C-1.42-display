@@ -10,7 +10,7 @@ What it does:
   4. compares the new display_firmware.bin with firmware/bin/display_firmware.bin and with the
      size / crc32 in firmware/index.json.
 
-Run it on a Linux build host (Debian trixie recipe: firmware/BUILD.md):
+Run it on a Linux build host with the release linker (binutils 2.41, recipe: firmware/BUILD.md):
 
     python3 tools/check_build.py --ch32fun ~/dev/ch32fun-95030fd/ch32fun
 
@@ -33,7 +33,10 @@ RELEASED = os.path.join(REPO, "firmware", "bin", "display_firmware.bin")
 INDEX = os.path.join(REPO, "firmware", "index.json")
 
 # The toolchain that produced the released image (firmware/BUILD.md).
-RELEASE_LD = "2.44"
+RELEASE_LD = "2.41"
+# Side-by-side release binutils (tools/install_release_binutils.sh). firmware/src/Makefile uses it
+# automatically when it exists; RELEASE_BINUTILS in the environment overrides the folder.
+DEFAULT_BINUTILS = "/opt/riscv-binutils-2.41/bin"
 RELEASE_GCC = "14.2.0"
 RELEASE_CH32FUN = "95030fd"
 
@@ -74,7 +77,11 @@ def main():
         return 2
 
     gcc = first_line(["riscv64-unknown-elf-gcc", "--version"])
-    ld = first_line(["riscv64-unknown-elf-ld", "--version"])
+    pinned = os.environ.get("RELEASE_BINUTILS", DEFAULT_BINUTILS)
+    if pinned and os.path.isfile(os.path.join(pinned, "ld")):
+        ld = first_line([os.path.join(pinned, "ld"), "--version"]) + "  [" + pinned + "]"
+    else:
+        ld = first_line(["riscv64-unknown-elf-ld", "--version"]) + "  [system]"
     fun = ch32fun_commit(os.path.dirname(ch32fun))
     print("gcc     : " + gcc)
     print("ld      : " + ld)
@@ -114,8 +121,9 @@ def main():
         if (" " + RELEASE_LD) not in ld or RELEASE_GCC not in gcc or not fun.startswith(RELEASE_CH32FUN):
             print("HINT: this toolchain is not the release toolchain (gcc %s + binutils %s, ch32fun %s)."
                   % (RELEASE_GCC, RELEASE_LD, RELEASE_CH32FUN))
-            print("      binutils 2.45.50 snapshots (Ubuntu 26.04) skip three gp relaxations in the ch32fun")
-            print("      startup code and give 12 B more. See firmware/BUILD.md.")
+            print("      binutils 2.44 (Debian trixie) and 2.45.50 (Ubuntu 26.04) skip three gp relaxations in")
+            print("      the ch32fun startup code and give 12 B more. Install the release linker side by side:")
+            print("      sudo sh tools/install_release_binutils.sh   (see firmware/BUILD.md)")
         return 1
     finally:
         if args.keep:
